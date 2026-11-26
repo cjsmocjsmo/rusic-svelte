@@ -3,8 +3,10 @@ import {
 	isPlaying,
 	currentPlayingImg,
 	currentPlayingArtist,
-	currentPlayingSong
+	currentPlayingSong,
+	needsAudioTranscoding
 } from './stores.js';
+import { buildAudioSrc } from './audioRequestHelper.js';
 
 export const progress = writable(0);
 
@@ -17,15 +19,15 @@ if (typeof window !== 'undefined') {
 let srclist = [];
 
 async function loadSingle(src, rusicid) {
-    console.log('loadSingle() called with src:', src);
-    const URL = "http://10.0.4.76:8080/coverartfromrusicid/" + rusicid
-    const url = encodeURI(URL)
+	console.log('loadSingle() called with src:', src);
+	const URL = "http://10.0.4.76:8080/coverartfromrusicid/" + rusicid
+	const url = encodeURI(URL)
 	console.log("endocded url ", url)
-    const response = await fetch(url);
-    const data = await response.json();
+	const response = await fetch(url);
+	const data = await response.json();
 	console.log('data received from loadSingle():', data);
-    currentPlayingArtist.set(data[0]);
-    currentPlayingSong.set(data[1]);
+	currentPlayingArtist.set(data[0]);
+	currentPlayingSong.set(data[1]);
 }
 
 // Backend sometimes serializes string fields as {String, Valid} (e.g. Go sql.NullString) instead of a plain string.
@@ -51,7 +53,11 @@ function play(track) {
 	currentPlayingArtist.set(artist);
 	currentPlayingSong.set(song);
 	currentPlayingImg.set(imgUrl);
-	audio.src = playPath;
+	
+	// Apply audio format handling for Tizen/transcoding devices
+	const audioSrc = buildAudioSrc(playPath);
+	
+	audio.src = audioSrc;
 	audio.load();
 	audio.play();
 	audio.onplay = function () {
@@ -74,7 +80,11 @@ function play(track) {
 
 export function playsingle(src, rusicid) {
 	loadSingle(src, rusicid);
-	audio.src = src;
+	
+	// Apply audio format handling for Tizen/transcoding devices
+	const audioSrc = buildAudioSrc(src);
+	
+	audio.src = audioSrc;
 	audio.load();
 	audio.play();
 	audio.onplay = function () {
@@ -147,3 +157,4 @@ export function previous() {
 export function stopPlayback() {
 	stop(audio);
 }
+

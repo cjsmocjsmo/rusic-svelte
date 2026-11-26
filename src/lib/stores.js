@@ -14,3 +14,15 @@ export const albumForArtistAlbumId = writable('');
 export const songsForAlbum = writable('');
 
 export const isPlaying = writable(false);
+
+// Tizen/transcoding detection store
+export const deviceCapabilities = writable({
+	isTizen: false,
+	hasTizenAPIs: false,
+	supportsFlac: false,
+	supportsMp3: false,
+	needsTranscoding: false,
+	userAgent: ''
+});
+
+export const needsAudioTranscoding = writable(false);

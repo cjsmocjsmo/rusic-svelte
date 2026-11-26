@@ -1,5 +1,7 @@
 <script>
-	import { currentPlayingImg } from '$lib/stores.js';
+	import { currentPlayingImg, deviceCapabilities, needsAudioTranscoding } from '$lib/stores.js';
+	import { getDeviceCapabilities } from '$lib/tizenDetection.js';
+	import { onMount } from 'svelte';
 	import './styles.css';
 	import Header from './Header.svelte';
 	import RusicHowler from '$lib/Comps/rusichowel.svelte';
@@ -10,6 +12,20 @@
 
 	/** @type {Props} */
 	let { children } = $props();
+
+	// Initialize device detection on component mount (client-side only)
+	onMount(() => {
+		const capabilities = getDeviceCapabilities();
+		deviceCapabilities.set(capabilities);
+		needsAudioTranscoding.set(capabilities.needsTranscoding);
+
+		if (capabilities.isTizen || capabilities.needsTranscoding) {
+			console.log(
+				'[Tizen Detection] Device requires audio transcoding:',
+				capabilities
+			);
+		}
+	});
 </script>
 
 <div class="app">
