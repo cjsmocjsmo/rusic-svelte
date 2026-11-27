@@ -1,7 +1,12 @@
 <script>
 	import { onMount } from 'svelte';
 	import { playlist, selectedplaylistid, addbuttonvisible } from '$lib/playlistStore.js';
-	import { currentPlayingImg, currentPlayingArtist, currentPlayingSong } from '$lib/stores.js';
+	import {
+		currentPlayingImg,
+		currentPlayingArtist,
+		currentPlayingSong,
+		deviceCapabilities
+	} from '$lib/stores.js';
 	import { playsingle } from '$lib/sound2Store.js';
 	import PlaylistSelect from '$lib/Comps/playlistselect.svelte';
 
@@ -148,6 +153,10 @@
 	{:else}
 		<span></span>
 	{/if}
+
+	{#if $deviceCapabilities.userAgent}
+		<div class="userAgent">User agent: {$deviceCapabilities.userAgent}</div>
+	{/if}
 </section>
 
 <style>
@@ -162,6 +171,13 @@
 	p {
 		color: antiquewhite;
 		font-size: 1.25rem;
+	}
+
+	.userAgent {
+		max-width: 100%;
+		margin-top: 2rem;
+		color: antiquewhite;
+		overflow-wrap: anywhere;
 	}
 
 	.fooBtn {
